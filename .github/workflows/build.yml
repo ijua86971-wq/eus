@@ -1,0 +1,29 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: unpack mod.zip
+        run: |
+          if [ -f mod.zip ]; then unzip -o mod.zip; fi
+      - uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - run: chmod +x ./gradlew
+      - run: ./gradlew build --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: NovaClient
+          path: build/libs/*.jar
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Nova Client build ${{ github.run_number }}
+          files: build/libs/*.jar
